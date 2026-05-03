@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Computing Quiz – Bisease Senior High School</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d45;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --text: #e2e8f0;
+    --text-muted: #64748b;
+    --text-dim: #94a3b8;
+    --correct: #10b981;
+    --wrong: #ef4444;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    user-select: none;
+    -webkit-user-select: none;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 50% at 20% 20%, rgba(0,212,255,0.06) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 80% 80%, rgba(124,58,237,0.06) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .screen { display: none; min-height: 100vh; position: relative; z-index: 1; flex: 1; }
+  .screen.active { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+  #screen-register { padding: 2rem 1rem; }
+
+  .reg-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2.5rem 2rem;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 0 60px rgba(0,212,255,0.08);
+    animation: slideUp 0.5s ease;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .brand { text-align: center; margin-bottom: 2rem; }
+  .brand-icon {
+    width: 60px; height: 60px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.8rem;
+    margin: 0 auto 1rem;
+    box-shadow: 0 0 30px rgba(0,212,255,0.3);
+  }
+  .brand h1 { font-size: 1.1rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; }
+  .brand h2 { font-size: 1rem; font-weight: 600; margin-top: 0.5rem; color: var(--accent); }
+  .brand p { color: var(--text-muted); font-size: 0.85rem; margin-top: 0.3rem; }
+
+  .form-group { margin-bottom: 1.2rem; }
+  .form-group label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+    margin-bottom: 0.5rem;
+  }
+  .form-group input, .form-group select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,212,255,0.1);
+  }
+  .form-group select option { background: var(--surface); }
+
+  .rules-box {
+    background: rgba(0,212,255,0.05);
+    border: 1px solid rgba(0,212,255,0.15);
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+    margin: 1.2rem 0;
+    font-size: 0.82rem;
+    color: var(--text-dim);
+    line-height: 1.7;
+  }
+  .rules-box strong { color: var(--accent); display: block; margin-bottom: 0.4rem; }
+  .rules-box li { margin-left: 1rem; margin-bottom: 0.25rem; }
+
+  .one-attempt-badge {
+    display: flex; align-items: center; gap: 0.5rem;
+    background: rgba(245,158,11,0.08);
+    border: 1px solid rgba(245,158,11,0.25);
+    border-radius: var(--radius-sm);
+    padding: 0.6rem 0.8rem;
+    font-size: 0.8rem;
+    color: var(--warn);
+    margin-bottom: 1rem;
+  }
+
+  .checkbox-row { display: flex; gap: 0.6rem; align-items: flex-start; margin: 1rem 0; }
+  .checkbox-row input[type=checkbox] { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent); flex-shrink: 0; }
+  .checkbox-row label { font-size: 0.83rem; color: var(--text-dim); cursor: pointer; }
+
+  .btn-primary {
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent), #0099cc);
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 0.9rem;
+    color: #000;
+    font-family: 'Sora', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+    letter-spacing: 0.02em;
+  }
+  .btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 25px rgba(0,212,255,0.35); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* ALREADY-ATTEMPTED SCREEN */
+  .attempted-card {
+    background: var(--surface);
+    border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 20px;
+    padding: 2.5rem 2rem;
+    width: 100%; max-width: 440px;
+    text-align: center;
+    animation: slideUp 0.5s ease;
+  }
+  .attempted-card .icon { font-size: 3rem; margin-bottom: 1rem; }
+  .attempted-card h2 { font-size: 1.2rem; color: var(--danger); margin-bottom: 0.5rem; }
+  .attempted-card p { color: var(--text-dim); font-size: 0.88rem; line-height: 1.6; }
+  .prev-score-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+    margin: 1.2rem 0;
+    font-size: 0.9rem;
+  }
+  .prev-score-box .big { font-size: 2rem; font-weight: 700; color: var(--accent); }
+
+  #screen-camera { padding: 2rem 1rem; }
+  .camera-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    width: 100%; max-width: 520px;
+    text-align: center;
+    animation: slideUp 0.5s ease;
+  }
+  .camera-card h2 { font-size: 1.3rem; margin-bottom: 0.5rem; }
+  .camera-card p { color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1.5rem; }
+
+  #video-preview {
+    width: 100%;
+    max-width: 380px;
+    aspect-ratio: 4/3;
+    object-fit: cover;
+    border-radius: var(--radius);
+    border: 2px solid var(--accent);
+    box-shadow: 0 0 30px rgba(0,212,255,0.2);
+    background: #000;
+    transform: scaleX(-1);
+  }
+
+  .camera-status {
+    display: flex; align-items: center; justify-content: center;
+    gap: 0.5rem; margin: 1rem 0;
+    font-size: 0.85rem;
+  }
+  .status-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--text-muted); animation: pulse 1.5s infinite; }
+  .status-dot.active { background: var(--correct); }
+  .status-dot.error { background: var(--danger); animation: none; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  #screen-quiz { align-items: stretch; justify-content: flex-start; padding: 0; }
+
+  .quiz-layout { display: flex; flex-direction: column; width: 100%; min-height: 100vh; }
+
+  .quiz-topbar {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,14,26,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 1.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .quiz-meta { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .quiz-title-small { font-weight: 700; font-size: 0.95rem; color: var(--accent); }
+  .student-badge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 0.3rem 0.8rem;
+    font-size: 0.78rem;
+    color: var(--text-dim);
+  }
+
+  .timer-box {
+    display: flex; align-items: center; gap: 0.5rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.4rem 0.9rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--accent);
+    min-width: 90px;
+    justify-content: center;
+  }
+  .timer-box.warn { color: var(--warn); border-color: rgba(245,158,11,0.3); }
+  .timer-box.danger { color: var(--danger); border-color: rgba(239,68,68,0.3); animation: timerBlink 0.6s infinite; }
+  @keyframes timerBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+  .progress-bar-wrap { height: 3px; background: var(--border); }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.4s ease;
+  }
+
+  .cam-monitor {
+    position: fixed;
+    bottom: 1rem; right: 1rem;
+    width: 120px; height: 90px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 2px solid var(--accent);
+    box-shadow: 0 0 20px rgba(0,212,255,0.3);
+    z-index: 200;
+  }
+  @media (max-width: 480px) { .cam-monitor { width: 80px; height: 60px; bottom: 0.5rem; right: 0.5rem; } }
+  #video-monitor { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+  .cam-badge { position: absolute; top: 4px; left: 4px; background: var(--danger); border-radius: 50%; width: 8px; height: 8px; animation: pulse 1s infinite; }
+
+  .quiz-content { flex: 1; padding: 2rem 1rem; max-width: 760px; margin: 0 auto; width: 100%; }
+
+  .q-nav { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 2rem; }
+  .q-nav-btn {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-dim);
+    font-size: 0.78rem;
+    font-family: 'JetBrains Mono', monospace;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .q-nav-btn.current { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 700; }
+  .q-nav-btn.answered { background: rgba(16,185,129,0.15); border-color: rgba(16,185,129,0.4); color: var(--correct); }
+  .q-nav-btn.answered.current { background: var(--correct); color: #000; border-color: var(--correct); }
+
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.8rem;
+    margin-bottom: 1.5rem;
+    animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: translateX(0); } }
+
+  .q-number {
+    font-size: 0.73rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    margin-bottom: 0.8rem;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .q-type-badge {
+    display: inline-block;
+    background: rgba(124,58,237,0.15);
+    border: 1px solid rgba(124,58,237,0.3);
+    border-radius: 4px;
+    padding: 0.15rem 0.5rem;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #a78bfa;
+    margin-left: 0.5rem;
+  }
+  .q-text { font-size: 1rem; line-height: 1.7; color: var(--text); margin-bottom: 1.5rem; font-weight: 400; }
+  .q-text em { font-style: normal; color: var(--accent); border-bottom: 1px dashed var(--accent); }
+
+  .options-list { display: flex; flex-direction: column; gap: 0.65rem; }
+  .option-btn {
+    display: flex; align-items: center; gap: 0.9rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: left;
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+  .option-btn:hover { border-color: var(--accent); background: rgba(0,212,255,0.05); }
+  .option-btn.selected { border-color: var(--accent); background: rgba(0,212,255,0.1); color: var(--accent); }
+  .opt-letter {
+    width: 28px; height: 28px; min-width: 28px;
+    border-radius: 6px;
+    background: var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    transition: all 0.15s;
+  }
+  .option-btn.selected .opt-letter { background: var(--accent); color: #000; }
+
+  .fill-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.85rem 1rem;
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  .fill-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,212,255,0.1); }
+  .fill-input::placeholder { color: var(--text-muted); font-style: italic; }
+
+  .q-controls { display: flex; gap: 0.75rem; justify-content: space-between; margin-top: 1rem; flex-wrap: wrap; }
+  .btn-nav {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.7rem 1.4rem;
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-nav:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-submit-quiz {
+    background: linear-gradient(135deg, var(--correct), #059669);
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 0.7rem 1.8rem;
+    color: #fff;
+    font-family: 'Sora', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-left: auto;
+  }
+  .btn-submit-quiz:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(16,185,129,0.4); }
+
+  #screen-results { padding: 2rem 1rem; }
+  .results-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2.5rem 2rem;
+    width: 100%; max-width: 700px;
+    animation: slideUp 0.5s ease;
+  }
+
+  .score-circle-wrap { text-align: center; margin: 1.5rem 0; }
+  .score-circle {
+    width: 130px; height: 130px;
+    border-radius: 50%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    margin: 0 auto;
+    position: relative;
+    font-size: 2.2rem;
+    font-weight: 700;
+  }
+  .score-circle .score-sub { font-size: 0.75rem; font-weight: 500; color: var(--text-muted); }
+  .score-pass { background: rgba(16,185,129,0.15); border: 3px solid var(--correct); color: var(--correct); }
+  .score-fail { background: rgba(239,68,68,0.1); border: 3px solid var(--danger); color: var(--danger); }
+
+  .score-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1.5rem 0; }
+  .stat-box { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; text-align: center; }
+  .stat-val { font-size: 1.5rem; font-weight: 700; }
+  .stat-label { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.07em; margin-top: 0.2rem; }
+
+  .results-details { margin-top: 1.5rem; }
+  .results-details summary {
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 1rem;
+    list-style: none;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .result-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+  .result-item .ri-q { color: var(--text-dim); margin-bottom: 0.4rem; }
+  .result-item .ri-your { display: flex; align-items: center; gap: 0.4rem; }
+  .result-item .ri-correct { color: var(--correct); }
+  .result-item .ri-wrong { color: var(--danger); }
+  .result-item .ri-ans { color: var(--text-dim); font-size: 0.82rem; margin-top: 0.2rem; }
+
+  .submit-badge {
+    display: flex; align-items: center; justify-content: center;
+    gap: 0.5rem;
+    background: rgba(16,185,129,0.1);
+    border: 1px solid rgba(16,185,129,0.3);
+    border-radius: var(--radius-sm);
+    padding: 0.8rem;
+    color: var(--correct);
+    font-size: 0.85rem;
+    margin-top: 1rem;
+    font-weight: 500;
+  }
+
+  /* FOOTER */
+  .site-footer {
+    position: relative; z-index: 1;
+    text-align: center;
+    padding: 1rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+    background: rgba(10,14,26,0.8);
+    letter-spacing: 0.04em;
+  }
+  .site-footer span { color: var(--accent); font-weight: 600; }
+
+  /* MODALS */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(4px);
+    align-items: center; justify-content: center;
+    z-index: 999;
+    padding: 1rem;
+    display: none;
+  }
+  .modal-overlay.active { display: flex; }
+
+  .modal-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 2rem;
+    max-width: 440px;
+    width: 100%;
+    text-align: center;
+    animation: slideUp 0.3s ease;
+  }
+  .modal-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+  .modal-box h3 { font-size: 1.2rem; margin-bottom: 0.6rem; }
+  .modal-box p { color: var(--text-dim); font-size: 0.88rem; line-height: 1.6; }
+  .modal-actions { display: flex; gap: 0.75rem; justify-content: center; margin-top: 1.5rem; }
+  .btn-modal-ok {
+    background: linear-gradient(135deg, var(--accent), #0099cc);
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 0.65rem 1.6rem;
+    color: #000;
+    font-family: 'Sora', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .btn-modal-cancel {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.65rem 1.6rem;
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+
+  #warning-overlay {
+    position: fixed; inset: 0;
+    background: rgba(239,68,68,0.15);
+    border: 3px solid var(--danger);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 998;
+    pointer-events: none;
+  }
+  #warning-overlay.active { display: flex; }
+  .warning-banner {
+    background: var(--danger);
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 700;
+    padding: 1rem 2rem;
+    border-radius: 12px;
+    text-align: center;
+    animation: shake 0.4s ease;
+  }
+  @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+
+  #tab-warning-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.9);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 1000;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  #tab-warning-overlay.active { display: flex; }
+  #tab-warning-overlay .tw-box {
+    background: var(--surface);
+    border: 2px solid var(--danger);
+    border-radius: 18px;
+    padding: 2rem;
+    max-width: 420px;
+    text-align: center;
+  }
+  #tab-warning-overlay .tw-box h2 { color: var(--danger); font-size: 1.3rem; margin-bottom: 0.5rem; }
+  #tab-warning-overlay .tw-box p { color: var(--text-dim); font-size: 0.88rem; }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  @media (max-width: 600px) {
+    .reg-card, .camera-card, .results-card { padding: 1.5rem 1rem; }
+    .q-card { padding: 1.2rem; }
+    .quiz-topbar { padding: 0.5rem 1rem; }
+    .score-stats { grid-template-columns: 1fr 1fr; }
+    .q-nav-btn { width: 30px; height: 30px; font-size: 0.7rem; }
+  }
+  @media (max-width: 380px) { .score-stats { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<!-- REGISTRATION -->
+<div id="screen-register" class="screen active">
+  <div class="reg-card">
+    <div class="brand">
+      <div class="brand-icon">📡</div>
+      <h1>BISEASE SENIOR HIGH SCHOOL</h1>
+      <h2>Computing Systems Quiz</h2>
+      <p>Computer Science Assessment</p>
+    </div>
+
+    <div class="one-attempt-badge">
+      ⚠️ &nbsp;<strong>One Attempt Only</strong> — Your submission is final and cannot be retaken.
+    </div>
+
+    <div class="form-group">
+      <label>Full Name</label>
+      <input type="text" id="input-name" placeholder="e.g. Kwame Mensah" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="form-group">
+      <label>Class / Form</label>
+      <select id="input-class">
+        <option value="">— Select your class —</option>
+        <option>Gen.Arts 1A</option>
+        <option>Science Form 1</option>
+        <option>Business Form 1</option>
+        <option>Form 2B</option>
+        <option>Form 3A</option>
+        <option>Form 3B</option>
+      </select>
+    </div>
+    <div class="rules-box">
+      <strong>⚠ Examination Rules</strong>
+      <ul>
+        <li>You have <strong>60 minutes</strong> to complete all questions.</li>
+        <li>Do not switch tabs or minimise the browser window.</li>
+        <li>Camera monitoring is active throughout the quiz.</li>
+        <li>Moving away from the camera will trigger a warning.</li>
+        <li>Copy &amp; paste is disabled during the assessment.</li>
+        <li>Each student gets a <strong>unique randomised order</strong> of questions.</li>
+        <li>You may only attempt this quiz <strong>once</strong>. Submit before time runs out.</li>
+      </ul>
+    </div>
+    <div class="checkbox-row">
+      <input type="checkbox" id="agree-check">
+      <label for="agree-check">I have read and agree to the examination rules. I will attempt this quiz honestly and independently.</label>
+    </div>
+    <button class="btn-primary" id="btn-start-camera" disabled>Continue to Camera Setup →</button>
+  </div>
+</div>
+
+<!-- ALREADY ATTEMPTED -->
+<div id="screen-attempted" class="screen">
+  <div class="attempted-card">
+    <div class="icon">🔒</div>
+    <h2>Already Submitted</h2>
+    <p>You have already completed this quiz. Only one attempt is allowed per student.</p>
+    <div class="prev-score-box">
+      <div class="big" id="prev-score-display">—</div>
+      <div style="font-size:0.8rem;color:var(--text-muted);margin-top:0.3rem;">Your previous score</div>
+      <div style="font-size:0.78rem;color:var(--text-muted);margin-top:0.2rem;" id="prev-date-display"></div>
+    </div>
+    <p style="font-size:0.8rem;color:var(--text-muted);">Please contact your teacher if you believe this is an error.</p>
+  </div>
+</div>
+
+<!-- CAMERA SETUP -->
+<div id="screen-camera" class="screen">
+  <div class="camera-card">
+    <h2>📸 Camera Verification</h2>
+    <p>Your camera is required to monitor you during the exam. Please ensure your face is clearly visible.</p>
+    <video id="video-preview" autoplay playsinline muted></video>
+    <div class="camera-status">
+      <div class="status-dot" id="cam-status-dot"></div>
+      <span id="cam-status-text">Requesting camera access…</span>
+    </div>
+    <button class="btn-primary" id="btn-begin-quiz" disabled>Begin Quiz →</button>
+    <p style="font-size:0.75rem;color:var(--text-muted);margin-top:0.75rem;">Camera access is mandatory. If denied, you cannot proceed.</p>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="screen-quiz" class="screen">
+  <div class="quiz-layout">
+    <div class="quiz-topbar">
+      <div class="quiz-meta">
+        <span class="quiz-title-small">📡 ICT Systems Quiz</span>
+        <span class="student-badge" id="topbar-student">—</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+        <span style="font-size:0.78rem;color:var(--text-muted);" id="q-counter">Q 1 / 60</span>
+        <div class="timer-box" id="timer-display">60:00</div>
+      </div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-bar" style="width:0%"></div>
+    </div>
+    <div class="quiz-content">
+      <div class="q-nav" id="q-nav"></div>
+      <div class="q-card" id="q-card">
+        <div class="q-number" id="q-label">Question 1</div>
+        <div class="q-text" id="q-text"></div>
+        <div id="q-answer-area"></div>
+      </div>
+      <div class="q-controls">
+        <button class="btn-nav" id="btn-prev">← Prev</button>
+        <button class="btn-nav" id="btn-next">Next →</button>
+        <button class="btn-submit-quiz" id="btn-submit-quiz">Submit Quiz ✓</button>
+      </div>
+    </div>
+  </div>
+  <div class="cam-monitor">
+    <div class="cam-badge"></div>
+    <video id="video-monitor" autoplay playsinline muted></video>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="screen-results" class="screen">
+  <div class="results-card">
+    <div style="text-align:center;margin-bottom:1rem;">
+      <div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);">Quiz Complete</div>
+      <h2 style="font-size:1.5rem;margin-top:0.3rem;">Your Results</h2>
+    </div>
+    <div class="score-circle-wrap">
+      <div class="score-circle" id="score-circle">
+        <span id="score-pct">—</span>
+        <span class="score-sub">Score</span>
+      </div>
+    </div>
+    <div class="score-stats" id="score-stats"></div>
+    <div class="submit-badge" id="submit-badge" style="display:none">
+      <span>✓</span> <span id="submit-msg">Responses submitted to teacher</span>
+    </div>
+    <div class="submit-badge" id="submit-error" style="display:none;background:rgba(239,68,68,0.1);border-color:rgba(239,68,68,0.3);color:var(--danger);">
+      ⚠ Could not submit to Google Sheets. Please notify your teacher.
+    </div>
+    <details class="results-details">
+      <summary>📋 View Answer Breakdown</summary>
+      <div id="results-list"></div>
+    </details>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-submit">
+  <div class="modal-box">
+    <div class="modal-icon">📤</div>
+    <h3>Submit your quiz?</h3>
+    <p>Once submitted you cannot change your answers. Make sure you have reviewed all questions.<br><br>
+    <strong style="color:var(--warn);">⚠ This is your only attempt. Submission is final.</strong></p>
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" id="modal-cancel">Go Back</button>
+      <button class="btn-modal-ok" id="modal-confirm">Yes, Submit</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-timeout">
+  <div class="modal-box">
+    <div class="modal-icon">⏰</div>
+    <h3>Time's Up!</h3>
+    <p>Your time has expired. Your answers are being submitted automatically.</p>
+    <div class="modal-actions">
+      <button class="btn-modal-ok" id="modal-timeout-ok">View Results</button>
+    </div>
+  </div>
+</div>
+
+<!-- Tab switch warning -->
+<div id="tab-warning-overlay">
+  <div class="tw-box">
+    <div style="font-size:2rem;margin-bottom:0.5rem;">🚫</div>
+    <h2>Tab Switching Detected!</h2>
+    <p>Switching tabs or minimising the window is not allowed during the examination.<br><br>
+    <strong id="tab-warn-count" style="color:var(--warn);">Warning 1 of 3</strong><br>
+    This incident has been recorded. Click below to continue.</p>
+    <div class="modal-actions" style="justify-content:center">
+      <button class="btn-modal-ok" id="btn-tab-resume">Return to Quiz</button>
+    </div>
+  </div>
+</div>
+
+<!-- Camera movement warning -->
+<div id="warning-overlay">
+  <div class="warning-banner">⚠ Face not detected! Please face the camera.</div>
+</div>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  Bisease Senior High School &nbsp;|&nbsp; Computing Systems Quiz &nbsp;|&nbsp; <span>Powered by Sir Emma</span>
+</footer>
+
+<script>
+// ════════════════════════════════════════════════════════
+//  CONFIGURATION
+// ════════════════════════════════════════════════════════
+const CONFIG = {
+  QUIZ_DURATION_SECONDS: 60 * 60,
+  GOOGLE_SHEET_URL: 'https://script.google.com/macros/s/AKfycbzvHDFjjekB_kG1ZPrD-88_T_PzCqLeDRYYaMRWpzQ8s93hqe_9eIC7a5Y_ju0gTowCvA/exec',
+  FACE_CHECK_INTERVAL: 3000,
+  PASS_PERCENT: 50,
+  STORAGE_PREFIX: 'bisease_quiz_v1_',
+};
+
+// ════════════════════════════════════════════════════════
+//  QUESTION BANK
+// ════════════════════════════════════════════════════════
+const QUESTIONS_BANK = [
+  {id:1, type:'fill', text:'The address bus and the data bus serve different roles: the address bus carries ________, while the data bus carries the actual data between components.', answer:'memory addresses'},
+  {id:2, type:'fill', text:'The processor uses the ________ bus to send control signals to other devices.', answer:'control'},
+  {id:3, type:'fill', text:'The ________ register stores the address in memory that is currently being read from or written to.', answer:'Memory Address Register (MAR)'},
+  {id:4, type:'fill', text:'Cache memory improves CPU performance because it allows the processor to retrieve data directly from cache without waiting to retrieve it from ________.', answer:'RAM / main memory'},
+  {id:5, type:'fill', text:'The part of the CPU that generates regular electrical pulses to keep all components synchronised is called the ________.', answer:'system clock'},
+  {id:6, type:'fill', text:'________ is a fast random-access memory that temporarily stores data and instructions the CPU is likely to use.', answer:'Cache memory'},
+  {id:7, type:'fill', text:'The ________ register stores the memory address of the next instruction to be executed.', answer:'Program Counter (PC)'},
+  {id:24, type:'fill', text:'A special-purpose computer system that is completely encapsulated by the device it controls is called an ________.', answer:'embedded system'},
+  {id:48, type:'fill', text:'The ________ on a motherboard are connection points where you can add extra components like graphics cards and sound cards to enhance the computer\'s capabilities.', answer:'expansion slots'},
+  {id:53, type:'fill', text:'An example of an operating system used on mobile phones is ________.', answer:'Android / iOS'},
+  {id:8, type:'mcq', text:'If the clock speed of a CPU is doubled, which of the following outcomes is most likely?',
+    options:['The CPU will perform twice as many cycles per second, potentially improving performance, but will also generate significantly more heat','The CPU will use half the amount of cache memory','The number of registers in the CPU will automatically increase','The Control Unit will no longer need to coordinate instruction execution'],
+    answer:0},
+  {id:9, type:'mcq', text:'A television set, a washing machine, and a car all contain processors. What does this suggest about the role of the CPU beyond traditional computers?',
+    options:['CPUs are only useful in devices that connect to the internet','CPUs are embedded in many everyday devices to manage and automate specific processing tasks, demonstrating their broad application in modern technology','All devices with CPUs perform the same type of processing as desktop computers','Everyday devices use CPUs only for display purposes'],
+    answer:1},
+  {id:10, type:'mcq', text:'A CPU has a clock speed of 3.5 GHz. What does this tell you about the processor?',
+    options:['It has 3.5 gigabytes of storage','It can execute 3.5 billion cycles per second','It has 3.5 cores for parallel processing','It uses 3.5 watts of power per second'],
+    answer:1},
+  {id:11, type:'mcq', text:'Which bus would the processor use to send the actual data to another component?',
+    options:['Address bus','Control bus','Data bus','Internal bus'],
+    answer:2},
+  {id:12, type:'mcq', text:'The Control Unit communicates with the ALU and registers using which of the following?',
+    options:['External system buses','The clock signal only','CPU internal buses','Cache memory pathways'],
+    answer:2},
+  {id:13, type:'mcq', text:'Which component of the CPU controls the order in which instructions are executed?',
+    options:['Arithmetic and Logic Unit','Cache Memory','Control Unit','System Bus'],
+    answer:2},
+  {id:14, type:'mcq', text:'Which of the following is the name given to the set of commands that a CPU can understand and execute?',
+    options:['Control unit','Instruction set architecture','Machine language compiler','Register file'],
+    answer:1},
+  {id:15, type:'mcq', text:'Which of the following best describes an embedded system?',
+    options:['A general-purpose computer that can run any software','A large mainframe computer used in banks','A special-purpose computer system encapsulated within the device it controls','A portable computer with wireless connectivity'],
+    answer:2},
+  {id:16, type:'mcq', text:'What is the collective name for the address bus, data bus, and control bus?',
+    options:['Internal bus','Memory bus','Peripheral bus','System bus'],
+    answer:3},
+  {id:17, type:'mcq', text:'During which stage of the machine cycle does the CPU carry out arithmetic or logical operations?',
+    options:['Decode','Execute','Fetch','Store'],
+    answer:1},
+  {id:18, type:'mcq', text:'In which type of memory is the software of an embedded system typically stored?',
+    options:['Cache memory','Flash ROM','Hard disk drive','RAM'],
+    answer:1},
+  {id:19, type:'mcq', text:'A student is tracing the Fetch stage of the machine cycle. Which of the following correctly describes the sequence of events during this stage?',
+    options:['The CPU decodes the instruction and sends it to the ALU','The program counter sends an address via the address bus; the instruction is transferred via the data bus to the CPU','The result of the instruction is written back to memory via the data bus','The instruction is broken into micro-operations by the control unit'],
+    answer:1},
+  {id:20, type:'mcq', text:'Which of the following correctly explains the role of the control bus in the machine cycle?',
+    options:['It carries the binary data being processed by the CPU','It carries the memory addresses of instructions and data','It carries control signals that coordinate the activities of the CPU and other components','It stores the decoded instruction before execution'],
+    answer:2},
+  {id:21, type:'mcq', text:'A program contains the instruction: add two numbers and store the result. Which stage of the machine cycle is responsible for carrying out the addition?',
+    options:['Decode','Execute','Fetch','Store'],
+    answer:1},
+  {id:22, type:'mcq', text:'Akosua uses a digital sewing machine in her tailoring shop in Kumasi. The machine automatically adjusts stitch speed based on fabric thickness. Which type of computing system is this machine most likely using?',
+    options:['A general-purpose desktop computer','A cloud-based server','An embedded system','A mainframe computer'],
+    answer:2},
+  {id:23, type:'mcq', text:'Which of the following correctly explains the role of the control bus in the machine cycle? (applied)',
+    options:['It carries the binary data being processed by the CPU','It carries the memory addresses of instructions and data','It carries control signals that coordinate the activities of the CPU and other components','It stores the decoded instruction before execution'],
+    answer:2},
+  {id:25, type:'mcq', text:'What does the acronym RAID stand for?',
+    options:['Redundant Array of Independent Disks','Remote Access and Internet Data','Rapid Array of Integrated Drives','Redundant Allocation of Internet Devices'],
+    answer:0},
+  {id:26, type:'mcq', text:'Which of the following is a popular cloud storage service?',
+    options:['Microsoft Excel','Google Drive','Adobe Photoshop','Mozilla Firefox'],
+    answer:1},
+  {id:27, type:'mcq', text:'Which device enables a computer to connect to a wired network?',
+    options:['WAP','Hub','NIC','Repeater'],
+    answer:2},
+  {id:28, type:'mcq', text:'What is the full meaning of WAP in networking?',
+    options:['Wide Area Protocol','Wireless Access Point','Wired Adapter Port','Web Application Platform'],
+    answer:1},
+  {id:29, type:'mcq', text:'Which networking device broadcasts incoming data to all connected devices?',
+    options:['Switch','Router','Hub','NIC'],
+    answer:2},
+  {id:30, type:'mcq', text:'Which device connects different networks and directs data packets between them?',
+    options:['Hub','Switch','Repeater','Router'],
+    answer:3},
+  {id:31, type:'mcq', text:'A NAS device is typically used for which of the following?',
+    options:['Converting analogue signals to digital','Centralised data storage and file sharing over a network','Extending Wi-Fi coverage in large buildings','Connecting a local network to the internet'],
+    answer:1},
+  {id:32, type:'mcq', text:'Which of the following best describes data redundancy?',
+    options:['Deleting duplicate files to save storage space','Storing multiple copies of the same data in more than one place','Compressing data to reduce file size','Encrypting data to prevent unauthorised access'],
+    answer:1},
+  {id:33, type:'mcq', text:'A MAC address is used to identify which of the following?',
+    options:['A file stored on a hard drive','A device on a network','A cloud storage account','An internet service provider'],
+    answer:1},
+  {id:34, type:'mcq', text:'Which of the following networking technologies does a NAS device use to serve file-based data?',
+    options:['Fibre Channel','Bluetooth','Ethernet','Cellular'],
+    answer:2},
+  {id:35, type:'mcq', text:'A large enterprise needs high-speed access to large volumes of block-based data. Which storage solution is best suited for this requirement?',
+    options:['Cloud storage via Google Drive','A USB external hard drive','A NAS device','A SAN device'],
+    answer:3},
+  {id:36, type:'mcq', text:'A Wireless Network Interface Card (WNIC) is installed in a laptop. What does this allow the laptop to do?',
+    options:['Connect to a wired Ethernet network only','Store files on a NAS device','Connect to wireless networks such as Wi-Fi','Convert digital signals to analogue signals'],
+    answer:2},
+  {id:37, type:'mcq', text:'Which of the following correctly describes the primary difference between a router and a switch?',
+    options:['Routers connect devices within a network; switches connect different networks','Routers connect different networks; switches connect devices within a network','Routers store data; switches transmit data wirelessly','Routers amplify signals; switches convert signals'],
+    answer:1},
+  {id:38, type:'mcq', text:'A NAS device contains four hard drives and uses RAID. How does RAID improve the reliability of the NAS device?',
+    options:['It increases the speed of the internet connection','It distributes data across multiple drives to protect against disk failure','It compresses files to create more storage space','It encrypts data to prevent unauthorised access'],
+    answer:1},
+  {id:39, type:'mcq', text:'A business is choosing between a NAS and a SAN. The business is small with limited IT staff. Which solution is more appropriate and why?',
+    options:['SAN, because it uses Fibre Channel which is faster','NAS, because it is less expensive and easier to set up','SAN, because it can store block-based data','NAS, because it requires more IT staff to manage'],
+    answer:1},
+  {id:40, type:'mcq', text:'Which component is installed through the CPU socket onto the motherboard?',
+    options:['RAM module','Graphics card','Central Processing Unit','Power connector'],
+    answer:2},
+  {id:41, type:'mcq', text:'What does GPU stand for?',
+    options:['General Processing Unit','Graphics Processing Unit','Global Power Unit','Graphical Program Utility'],
+    answer:1},
+  {id:42, type:'mcq', text:'Which motherboard component is described as the "glue" that manages data flow between all connected parts?',
+    options:['BIOS','CPU socket','Chipset','RAM slot'],
+    answer:2},
+  {id:43, type:'mcq', text:'What is the function of power connectors on a motherboard?',
+    options:['To connect storage drives to the system','To provide electricity to all components','To expand the number of USB ports','To cool the processor'],
+    answer:1},
+  {id:44, type:'mcq', text:'What does a heatsink do on a motherboard?',
+    options:['Stores data temporarily','Connects the CPU to RAM','Dissipates heat from components','Manages the boot process'],
+    answer:2},
+  {id:45, type:'mcq', text:'Which component on the motherboard allows you to attach Hard Disk Drives and Solid-State Drives?',
+    options:['Expansion slots','Storage connectors','I/O ports','RAM slots'],
+    answer:1},
+  {id:46, type:'mcq', text:'Which of the following is a more modern replacement for the BIOS?',
+    options:['DSP','GPU','UEFI','SRAM'],
+    answer:2},
+  {id:47, type:'mcq', text:'Why is the chipset compared to a "traffic police officer" on the motherboard?',
+    options:['It physically blocks components from overheating','It controls and directs the flow of data between all connected components','It stores instructions for starting the computer','It provides power to all components on the board'],
+    answer:1},
+  {id:49, type:'mcq', text:'Which of the following is an example of an operating system?',
+    options:['Microsoft Word','Google Chrome','Microsoft Windows','VLC Media Player'],
+    answer:2},
+  {id:50, type:'mcq', text:'Which of the following best describes a device driver?',
+    options:['A program that manages files on a hard drive','A program that controls a specific hardware device attached to a computer','A program that provides a graphical user interface','A program that compresses files to save storage space'],
+    answer:1},
+  {id:51, type:'mcq', text:'Which category of software does an anti-virus program belong to?',
+    options:['Application software','Productivity software','System software','Educational software'],
+    answer:2},
+  {id:52, type:'mcq', text:'Which of the following is an example of multimedia software?',
+    options:['Microsoft Windows','VLC Media Player','A printer driver','Android OS'],
+    answer:1},
+  {id:54, type:'mcq', text:'A computer user installs a new printer but it does not work. Which type of software is most likely missing?',
+    options:['Productivity software','Utility software','A device driver','An operating system update'],
+    answer:2},
+  {id:55, type:'mcq', text:'A user is streaming music while typing a document. Which feature of the operating system makes this possible?',
+    options:['GUI','Device driver management','Multitasking','File compression'],
+    answer:2},
+  {id:56, type:'mcq', text:'Which type of storage uses laser light to read and write data?',
+    options:['Magnetic storage','Flash memory','Optical storage','Network storage'],
+    answer:2},
+  {id:57, type:'mcq', text:'RAID 1 is also known as:',
+    options:['Striping','Parity','Mirroring','Spanning'],
+    answer:2},
+  {id:58, type:'mcq', text:'SAN (Storage Area Network) uses which protocol for high-speed data transfer?',
+    options:['HTTP','NFS','Fibre Channel','FTP'],
+    answer:2},
+  {id:59, type:'mcq', text:'Which CPU socket type has the pins on the MOTHERBOARD (not the CPU)?',
+    options:['PGA (Pin Grid Array)','BGA (Ball Grid Array)','LGA (Land Grid Array)','ZIF (Zero Insertion Force)'],
+    answer:2},
+  {id:60, type:'mcq', text:'A sound card that is built directly into the motherboard is referred to as:',
+    options:['A dedicated sound card','An external sound card','An integrated/onboard sound card','A PCIe sound card'],
+    answer:2},
+  {id:61, type:'mcq', text:'The Southbridge chipset handles which of the following?',
+    options:['CPU-to-RAM data flow','GPU and high-speed memory connections','USB, audio, and hard drive I/O operations','Main power distribution'],
+    answer:2},
+];
+
+// ════════════════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════════════════
+let student = { name:'', cls:'' };
+let shuffledQuestions = [];
+let answers = {};
+let currentQ = 0;
+let timerInterval = null;
+let secondsLeft = CONFIG.QUIZ_DURATION_SECONDS;
+let stream = null;
+let tabWarnings = 0;
+let faceWarningActive = false;
+let quizSubmitted = false;
+
+// ════════════════════════════════════════════════════════
+//  ONE-ATTEMPT: LocalStorage key per student
+// ════════════════════════════════════════════════════════
+function attemptKey(name, cls) {
+  // Normalise: lowercase, strip extra spaces
+  const key = (name.trim().toLowerCase() + '_' + cls.trim().toLowerCase())
+    .replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '');
+  return CONFIG.STORAGE_PREFIX + key;
+}
+
+function hasAttempted(name, cls) {
+  try {
+    const data = localStorage.getItem(attemptKey(name, cls));
+    return data ? JSON.parse(data) : null;
+  } catch(e) { return null; }
+}
+
+function recordAttempt(name, cls, score, total, pct) {
+  try {
+    localStorage.setItem(attemptKey(name, cls), JSON.stringify({
+      score, total, pct,
+      date: new Date().toLocaleString(),
+    }));
+  } catch(e) {}
+}
+
+// ════════════════════════════════════════════════════════
+//  SEEDED SHUFFLE — deterministic per student name
+// ════════════════════════════════════════════════════════
+function seedFromString(str) {
+  // Simple djb2-style hash → seed number
+  let hash = 5381;
+  for (let i = 0; i < str.length; i++) {
+    hash = ((hash << 5) + hash) ^ str.charCodeAt(i);
+    hash = hash >>> 0; // keep 32-bit unsigned
+  }
+  return hash;
+}
+
+function seededRandom(seed) {
+  // Mulberry32 PRNG — returns a closure
+  let s = seed >>> 0;
+  return function() {
+    s += 0x6D2B79F5;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function seededShuffle(arr, seed) {
+  const a = [...arr];
+  const rand = seededRandom(seed);
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ════════════════════════════════════════════════════════
+//  UTILITIES
+// ════════════════════════════════════════════════════════
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function formatTime(s) {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+}
+
+// ════════════════════════════════════════════════════════
+//  ANTI-CHEAT
+// ════════════════════════════════════════════════════════
+document.addEventListener('copy', e => {
+  if (document.getElementById('screen-quiz').classList.contains('active')) e.preventDefault();
+});
+document.addEventListener('cut', e => {
+  if (document.getElementById('screen-quiz').classList.contains('active')) e.preventDefault();
+});
+document.addEventListener('contextmenu', e => {
+  if (document.getElementById('screen-quiz').classList.contains('active')) e.preventDefault();
+});
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('screen-quiz').classList.contains('active')) return;
+  if ((e.ctrlKey || e.metaKey) && ['c','v','u','a','s','p'].includes(e.key.toLowerCase())) e.preventDefault();
+  if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && ['I','J','C'].includes(e.key))) e.preventDefault();
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.getElementById('screen-quiz').classList.contains('active')) return;
+  if (document.hidden && !quizSubmitted) {
+    tabWarnings++;
+    document.getElementById('tab-warn-count').textContent = `Warning ${tabWarnings} of 3`;
+    document.getElementById('tab-warning-overlay').classList.add('active');
+    if (tabWarnings >= 3) {
+      document.querySelector('#tab-warning-overlay .tw-box p').innerHTML =
+        '<strong style="color:var(--danger)">Maximum violations reached. Quiz will be submitted.</strong>';
+      setTimeout(() => submitQuiz(true), 2500);
+    }
+  }
+});
+
+document.getElementById('btn-tab-resume').addEventListener('click', () => {
+  document.getElementById('tab-warning-overlay').classList.remove('active');
+});
+
+// ════════════════════════════════════════════════════════
+//  REGISTRATION
+// ════════════════════════════════════════════════════════
+const agreeCheck = document.getElementById('agree-check');
+const btnStartCamera = document.getElementById('btn-start-camera');
+
+agreeCheck.addEventListener('change', () => {
+  btnStartCamera.disabled = !agreeCheck.checked;
+});
+
+btnStartCamera.addEventListener('click', () => {
+  const name = document.getElementById('input-name').value.trim();
+  const cls  = document.getElementById('input-class').value;
+
+  if (!name || !cls) {
+    alert('Please fill in all fields before continuing.');
+    return;
+  }
+
+  // ONE-ATTEMPT CHECK
+  const prev = hasAttempted(name, cls);
+  if (prev) {
+    document.getElementById('prev-score-display').textContent = `${prev.score} / ${prev.total} (${prev.pct}%)`;
+    document.getElementById('prev-date-display').textContent = `Submitted on: ${prev.date}`;
+    show('screen-attempted');
+    return;
+  }
+
+  student = { name, cls };
+  show('screen-camera');
+  initCamera();
+});
+
+// ════════════════════════════════════════════════════════
+//  CAMERA
+// ════════════════════════════════════════════════════════
+async function initCamera() {
+  const dot  = document.getElementById('cam-status-dot');
+  const text = document.getElementById('cam-status-text');
+  const btn  = document.getElementById('btn-begin-quiz');
+
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+    document.getElementById('video-preview').srcObject = stream;
+    document.getElementById('video-monitor').srcObject = stream;
+    dot.classList.add('active');
+    text.textContent = 'Camera active — face clearly visible ✓';
+    btn.disabled = false;
+  } catch(err) {
+    dot.classList.add('error');
+    text.textContent = 'Camera access denied. Please allow camera and refresh.';
+    btn.disabled = true;
+  }
+}
+
+document.getElementById('btn-begin-quiz').addEventListener('click', startQuiz);
+
+// ════════════════════════════════════════════════════════
+//  START QUIZ — seeded per student name+class
+// ════════════════════════════════════════════════════════
+function startQuiz() {
+  // Seed = hash of "name|class" so same student always gets same order
+  const seedStr = (student.name + '|' + student.cls).toLowerCase();
+  const seed = seedFromString(seedStr);
+  shuffledQuestions = seededShuffle(QUESTIONS_BANK, seed);
+
+  answers = {};
+  currentQ = 0;
+  secondsLeft = CONFIG.QUIZ_DURATION_SECONDS;
+
+  document.getElementById('topbar-student').textContent = `${student.name} · ${student.cls}`;
+
+  show('screen-quiz');
+  buildQNav();
+  renderQuestion(0);
+  startTimer();
+  startFaceMonitoring();
+}
+
+// ════════════════════════════════════════════════════════
+//  QUESTION NAV
+// ════════════════════════════════════════════════════════
+function buildQNav() {
+  const nav = document.getElementById('q-nav');
+  nav.innerHTML = '';
+  shuffledQuestions.forEach((_, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'q-nav-btn' + (i === 0 ? ' current' : '');
+    btn.textContent = i + 1;
+    btn.addEventListener('click', () => { currentQ = i; renderQuestion(i); });
+    nav.appendChild(btn);
+  });
+}
+
+function updateQNav() {
+  const btns = document.querySelectorAll('.q-nav-btn');
+  btns.forEach((btn, i) => {
+    btn.className = 'q-nav-btn';
+    if (answers[i] !== undefined && answers[i] !== '') btn.classList.add('answered');
+    if (i === currentQ) btn.classList.add('current');
+  });
+  const answered = Object.values(answers).filter(a => a !== undefined && a !== '').length;
+  document.getElementById('progress-bar').style.width = `${(answered / shuffledQuestions.length) * 100}%`;
+  document.getElementById('q-counter').textContent = `Q ${currentQ + 1} / ${shuffledQuestions.length}`;
+}
+
+// ════════════════════════════════════════════════════════
+//  RENDER QUESTION
+// ════════════════════════════════════════════════════════
+function renderQuestion(idx) {
+  const q = shuffledQuestions[idx];
+  const label = document.getElementById('q-label');
+  const qText = document.getElementById('q-text');
+  const area  = document.getElementById('q-answer-area');
+
+  label.innerHTML = `Question ${idx + 1} <span class="q-type-badge">${q.type === 'fill' ? 'Fill in Blank' : 'Multiple Choice'}</span>`;
+  qText.textContent = q.text;
+  area.innerHTML = '';
+
+  if (q.type === 'mcq') {
+    const ol = document.createElement('div');
+    ol.className = 'options-list';
+    const letters = ['A','B','C','D'];
+    q.options.forEach((opt, oi) => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn' + (answers[idx] === oi ? ' selected' : '');
+      btn.innerHTML = `<span class="opt-letter">${letters[oi]}</span><span>${opt}</span>`;
+      btn.addEventListener('click', () => {
+        answers[idx] = oi;
+        renderQuestion(idx);
+        updateQNav();
+      });
+      ol.appendChild(btn);
+    });
+    area.appendChild(ol);
+  } else {
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.className = 'fill-input';
+    inp.placeholder = 'Type your answer here…';
+    inp.value = answers[idx] || '';
+    inp.style.webkitUserSelect = 'text';
+    inp.style.userSelect = 'text';
+    inp.addEventListener('input', () => {
+      answers[idx] = inp.value;
+      updateQNav();
+    });
+    inp.addEventListener('paste', e => e.stopPropagation());
+    area.appendChild(inp);
+    if (window.innerWidth > 640) inp.focus();
+  }
+
+  updateQNav();
+  document.getElementById('q-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ════════════════════════════════════════════════════════
+//  NAV BUTTONS
+// ════════════════════════════════════════════════════════
+document.getElementById('btn-prev').addEventListener('click', () => {
+  if (currentQ > 0) { currentQ--; renderQuestion(currentQ); }
+});
+document.getElementById('btn-next').addEventListener('click', () => {
+  if (currentQ < shuffledQuestions.length - 1) { currentQ++; renderQuestion(currentQ); }
+});
+document.getElementById('btn-submit-quiz').addEventListener('click', () => {
+  document.getElementById('modal-submit').classList.add('active');
+});
+document.getElementById('modal-cancel').addEventListener('click', () => {
+  document.getElementById('modal-submit').classList.remove('active');
+});
+document.getElementById('modal-confirm').addEventListener('click', () => {
+  document.getElementById('modal-submit').classList.remove('active');
+  submitQuiz(false);
+});
+document.getElementById('modal-timeout-ok').addEventListener('click', () => {
+  document.getElementById('modal-timeout').classList.remove('active');
+  if (!quizSubmitted) submitQuiz(true);
+});
+
+// ════════════════════════════════════════════════════════
+//  TIMER
+// ════════════════════════════════════════════════════════
+function startTimer() {
+  const display = document.getElementById('timer-display');
+  timerInterval = setInterval(() => {
+    secondsLeft--;
+    display.textContent = formatTime(secondsLeft);
+    if (secondsLeft <= 300 && secondsLeft > 60) display.className = 'timer-box warn';
+    else if (secondsLeft <= 60) display.className = 'timer-box danger';
+    if (secondsLeft <= 0) {
+      clearInterval(timerInterval);
+      document.getElementById('modal-timeout').classList.add('active');
+      setTimeout(() => { if (!quizSubmitted) submitQuiz(true); }, 5000);
+    }
+  }, 1000);
+}
+
+// ════════════════════════════════════════════════════════
+//  FACE MONITORING
+// ════════════════════════════════════════════════════════
+let faceCanvas, faceCtx;
+
+function startFaceMonitoring() {
+  faceCanvas = document.createElement('canvas');
+  faceCanvas.width = 80; faceCanvas.height = 60;
+  faceCtx = faceCanvas.getContext('2d');
+
+  setInterval(() => {
+    if (!stream || quizSubmitted) return;
+    const vid = document.getElementById('video-monitor');
+    faceCtx.drawImage(vid, 0, 0, 80, 60);
+    const pixels = faceCtx.getImageData(0, 0, 80, 60).data;
+    const brightness = calcBrightness(pixels);
+    const noFace = brightness < 10;
+    if (noFace) {
+      faceWarningActive = true;
+      document.getElementById('warning-overlay').classList.add('active');
+    } else {
+      if (faceWarningActive) {
+        faceWarningActive = false;
+        document.getElementById('warning-overlay').classList.remove('active');
+      }
+    }
+  }, CONFIG.FACE_CHECK_INTERVAL);
+}
+
+function calcBrightness(data) {
+  let total = 0;
+  for (let i = 0; i < data.length; i += 4) total += data[i] + data[i+1] + data[i+2];
+  return total / (data.length / 4 * 3);
+}
+
+// ════════════════════════════════════════════════════════
+//  GRADING
+// ════════════════════════════════════════════════════════
+function gradeQuiz() {
+  let correct = 0;
+  const details = [];
+
+  shuffledQuestions.forEach((q, i) => {
+    const userAnswer = answers[i];
+    let isCorrect = false;
+    let displayUser = '(not answered)';
+    let displayCorrect = '';
+
+    if (q.type === 'mcq') {
+      const letters = ['A','B','C','D'];
+      isCorrect = userAnswer === q.answer;
+      displayUser = userAnswer !== undefined ? `${letters[userAnswer]}. ${q.options[userAnswer]}` : '(not answered)';
+      displayCorrect = `${letters[q.answer]}. ${q.options[q.answer]}`;
+    } else {
+      const ua = String(userAnswer || '').trim().toLowerCase();
+      const accepted = q.answer.toLowerCase().split('/').map(s => s.trim());
+      isCorrect = accepted.some(a => ua.includes(a) || a.includes(ua)) && ua.length > 0;
+      displayUser = userAnswer || '(not answered)';
+      displayCorrect = q.answer;
+    }
+
+    if (isCorrect) correct++;
+    details.push({ q, userAnswer, isCorrect, displayUser, displayCorrect, idx: i });
+  });
+
+  return { correct, total: shuffledQuestions.length, details };
+}
+
+// ════════════════════════════════════════════════════════
+//  SUBMIT
+// ════════════════════════════════════════════════════════
+async function submitQuiz(forced) {
+  if (quizSubmitted) return;
+  quizSubmitted = true;
+  clearInterval(timerInterval);
+  if (stream) stream.getTracks().forEach(t => t.stop());
+
+  const { correct, total, details } = gradeQuiz();
+  const pct = Math.round((correct / total) * 100);
+  const timeTaken = CONFIG.QUIZ_DURATION_SECONDS - secondsLeft;
+
+  // Record attempt BEFORE showing results
+  recordAttempt(student.name, student.cls, correct, total, pct);
+
+  show('screen-results');
+
+  const circle = document.getElementById('score-circle');
+  circle.className = 'score-circle ' + (pct >= CONFIG.PASS_PERCENT ? 'score-pass' : 'score-fail');
+  document.getElementById('score-pct').textContent = `${pct}%`;
+
+  const mins = Math.floor(timeTaken / 60);
+  const secs = timeTaken % 60;
+  document.getElementById('score-stats').innerHTML = `
+    <div class="stat-box"><div class="stat-val" style="color:var(--correct)">${correct}</div><div class="stat-label">Correct</div></div>
+    <div class="stat-box"><div class="stat-val" style="color:var(--danger)">${total - correct}</div><div class="stat-label">Incorrect</div></div>
+    <div class="stat-box"><div class="stat-val" style="color:var(--accent)">${mins}m ${secs}s</div><div class="stat-label">Time Taken</div></div>
+  `;
+
+  const list = document.getElementById('results-list');
+  list.innerHTML = '';
+  details.forEach((d, i) => {
+    const el = document.createElement('div');
+    el.className = 'result-item';
+    el.innerHTML = `
+      <div class="ri-q"><strong>Q${i+1}:</strong> ${d.q.text.length > 100 ? d.q.text.slice(0,100)+'…' : d.q.text}</div>
+      <div class="ri-your ${d.isCorrect ? 'ri-correct' : 'ri-wrong'}">
+        ${d.isCorrect ? '✓' : '✗'} Your answer: <em>${d.displayUser}</em>
+      </div>
+      ${!d.isCorrect ? `<div class="ri-ans">✓ Correct: <em>${d.displayCorrect}</em></div>` : ''}
+    `;
+    list.appendChild(el);
+  });
+
+  await submitToSheets({ correct, total, pct, timeTaken, forced });
+}
+
+async function submitToSheets({ correct, total, pct, timeTaken, forced }) {
+  const payload = {
+    timestamp: new Date().toISOString(),
+    name: student.name,
+    class: student.cls,
+    score: correct,
+    total,
+    percent: pct,
+    timeTaken,
+    tabViolations: tabWarnings,
+    forced,
+    answers: shuffledQuestions.map((q, i) => ({
+      qid: q.id,
+      question: q.text.slice(0,80),
+      answer: answers[i] !== undefined ? String(answers[i]) : '',
+    }))
+  };
+
+  try {
+    await fetch(CONFIG.GOOGLE_SHEET_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    document.getElementById('submit-badge').style.display = 'flex';
+    document.getElementById('submit-msg').textContent = `Responses submitted • Score: ${correct}/${total} (${pct}%)`;
+  } catch(e) {
+    document.getElementById('submit-error').style.display = 'flex';
+  }
+}
+</script>
+</body>
+</html>
